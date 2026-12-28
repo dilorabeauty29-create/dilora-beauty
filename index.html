@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="az">
 <head>
@@ -14,7 +15,8 @@ nav{display:flex;justify-content:center;gap:20px;padding:15px;background:#24211e
 nav a{color:#f1dfbd;text-decoration:none}
 .hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#e8d9bf,#f9f5ed)}
 .hero h2{font-family:Georgia,serif;font-size:32px}
-button{background:#29251f;color:#f4dfb6;border:0;padding:12px 18px;border-radius:5px}
+button{background:#29251f;color:#f4dfb6;border:0;padding:12px 18px;border-radius:5px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 main{max-width:1100px;margin:auto;padding:25px 15px}
 h2.section{text-align:center}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:15px}
@@ -35,43 +37,74 @@ footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-to
 </style>
 </head>
 <body>
-<header><h1>DILORA</h1><p>BEAUTY • PERFUME • ACCESSORIES</p></header>
-<nav><a href="#products">Məhsullar</a><a href="#cart">Səbətim</a><a href="#order">Sifariş</a></nav>
+
+<header>
+<h1>DILORA</h1>
+<p>BEAUTY • PERFUME • ACCESSORIES</p>
+</header>
+
+<nav>
+<a href="#products">Məhsullar</a>
+<a href="#cart">Səbətim</a>
+<a href="#order">Sifariş</a>
+</nav>
+
 <section class="hero">
 <h2>Gözəlliyin öz imzası</h2>
 <p>Öz tərzini DILORA ilə tamamla.</p>
 <button onclick="document.getElementById('products').scrollIntoView()">Kolleksiyaya bax</button>
 </section>
+
 <main>
 <h2 class="section" id="products">Ətir kolleksiyası</h2>
 <div class="products" id="productList"></div>
+
 <section id="cart">
 <h2>Səbətim</h2>
 <div id="items">Səbətiniz hələ boşdur.</div>
 <p id="total">Cəmi: 0 AZN</p>
 </section>
+
 <section id="order">
 <h2 class="section">Sifarişi tamamla</h2>
 <form id="orderForm">
 <input id="name" placeholder="Ad və soyad" required>
 <input id="phone" type="tel" placeholder="Telefon nömrəsi" required>
+
 <select id="city" required>
 <option value="">Şəhər seçin</option>
-<option>Bakı</option><option>Mingəçevir</option><option>Bərdə</option>
+<option>Bakı</option>
+<option>Mingəçevir</option>
+<option>Bərdə</option>
 </select>
+
 <input id="address" placeholder="Tam çatdırılma ünvanı" required>
+
 <select id="payment" required>
 <option value="">Ödəniş üsulu</option>
 <option>Çatdırılma zamanı nağd</option>
 <option>Onlayn kart ödənişi</option>
 </select>
-<button type="submit">Sifarişi göndər</button>
+
+<button id="submitOrder" type="submit">Sifarişi göndər</button>
 </form>
-<p class="small">Nümayiş versiyasıdır. Real sifariş və kart ödənişi üçün inteqrasiya lazımdır.</p>
+<p class="small" id="orderMessage">Sifariş məlumatları təhlükəsiz şəkildə göndərilir.</p>
 </section>
 </main>
-<footer><h2>DILORA</h2><p>Gözəllik hər detalda.</p></footer>
+
+<footer>
+<h2>DILORA</h2>
+<p>Gözəllik hər detalda.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const supabaseClient = window.supabase.createClient(
+  'https://hcohifpwctedwckbqdxy.supabase.co',
+  'sb_publishable_2oVXDi98geFB7uLU88J8Nw_ZPB58ucI'
+);
+
 const products=[
 {name:'Lacoste',img:'https://cdn.pji.nu/product/standard/800/217656.jpg'},
 {name:'Black Opium',img:'https://img.vivantiscdn.net/photos/w600_h600_fN/p/_orig/YS/dalsi_obrazky/black-opium-edp-238383326132044.jpg'},
@@ -86,56 +119,121 @@ const products=[
 {name:'Chanel No. 5',img:'https://media.johnlewiscontent.com/i/JohnLewis/233990433'},
 {name:'Avon Today',img:'https://i5.walmartimages.com/seo/Avon-Today-Tomorrow-Always-Women-s-Perfume-50-Ml_d72190f0-19f4-4c92-9766-a3507657843e.f3f4194b52e7542fdc7023b90f15a07a.jpeg'}
 ];
+
 const prices={'20':12,'30':15,'50':19};
 let cart=[];
+
 const list=document.getElementById('productList');
+
 products.forEach(p=>{
-const card=document.createElement('div');
-card.className='card';
-const img=document.createElement('img');
-img.className='product-image';
-img.src=p.img;
-img.alt=p.name+' ətiri';
-img.loading='lazy';
-img.onerror=()=>{
-img.alt=p.name+' şəkli yüklənmədi';
-img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="100%" height="100%" fill="#f1e8d9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#8b7655" font-size="16">DILORA</text></svg>');
-};
-const title=document.createElement('h3');
-title.textContent=p.name;
-const select=document.createElement('select');
-select.innerHTML='<option value="20">20 ml — 12 AZN</option><option value="30">30 ml — 15 AZN</option><option value="50">50 ml — 19 AZN</option>';
-const btn=document.createElement('button');
-btn.textContent='Səbətə əlavə et';
-btn.onclick=()=>{
-const size=select.value;
-cart.push({name:p.name,size,price:prices[size]});
-renderCart();
-};
-card.append(img,title,select,btn);
-list.appendChild(card);
+  const card=document.createElement('div');
+  card.className='card';
+
+  const img=document.createElement('img');
+  img.className='product-image';
+  img.src=p.img;
+  img.alt=p.name+' ətiri';
+  img.loading='lazy';
+
+  img.onerror=()=>{
+    img.alt=p.name+' şəkli yüklənmədi';
+    img.src='data:image/svg+xml;charset=UTF-8,'+
+      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="100%" height="100%" fill="#f1e8d9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#8b7655" font-size="16">DILORA</text></svg>');
+  };
+
+  const title=document.createElement('h3');
+  title.textContent=p.name;
+
+  const select=document.createElement('select');
+  select.innerHTML='<option value="20">20 ml — 12 AZN</option><option value="30">30 ml — 15 AZN</option><option value="50">50 ml — 19 AZN</option>';
+
+  const btn=document.createElement('button');
+  btn.textContent='Səbətə əlavə et';
+
+  btn.onclick=()=>{
+    const size=select.value;
+    cart.push({name:p.name,size,price:prices[size]});
+    renderCart();
+  };
+
+  card.append(img,title,select,btn);
+  list.appendChild(card);
 });
+
 function renderCart(){
-const box=document.getElementById('items');
-box.innerHTML='';
-if(!cart.length)box.textContent='Səbətiniz hələ boşdur.';
-cart.forEach((p,i)=>{
-const row=document.createElement('p');
-row.textContent=`${p.name} — ${p.size} ml — ${p.price} AZN `;
-const del=document.createElement('button');
-del.textContent='Sil';
-del.onclick=()=>{cart.splice(i,1);renderCart()};
-row.appendChild(del);
-box.appendChild(row);
-});
-document.getElementById('total').textContent='Cəmi: '+cart.reduce((s,p)=>s+p.price,0)+' AZN';
+  const box=document.getElementById('items');
+  box.innerHTML='';
+
+  if(!cart.length){
+    box.textContent='Səbətiniz hələ boşdur.';
+  }
+
+  cart.forEach((p,i)=>{
+    const row=document.createElement('p');
+    row.textContent=`${p.name} — ${p.size} ml — ${p.price} AZN `;
+
+    const del=document.createElement('button');
+    del.textContent='Sil';
+    del.onclick=()=>{
+      cart.splice(i,1);
+      renderCart();
+    };
+
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+
+  document.getElementById('total').textContent=
+    'Cəmi: '+cart.reduce((s,p)=>s+p.price,0)+' AZN';
 }
-document.getElementById('orderForm').onsubmit=e=>{
-e.preventDefault();
-if(!cart.length){alert('Əvvəlcə səbətə məhsul əlavə edin.');return;}
-alert('Bu nümayiş versiyasıdır. Sifariş sistemi üçün server inteqrasiyası lazımdır.');
+
+document.getElementById('orderForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  if(!cart.length){
+    alert('Əvvəlcə səbətə məhsul əlavə edin.');
+    return;
+  }
+
+  const button=document.getElementById('submitOrder');
+  const message=document.getElementById('orderMessage');
+
+  button.disabled=true;
+  button.textContent='Göndərilir...';
+  message.textContent='Sifarişiniz göndərilir...';
+
+  const order={
+    customer_name:document.getElementById('name').value.trim(),
+    phone:document.getElementById('phone').value.trim(),
+    city:document.getElementById('city').value,
+    address:document.getElementById('address').value.trim(),
+    payment_method:document.getElementById('payment').value,
+    items:cart,
+    total:cart.reduce((s,p)=>s+p.price,0)
+  };
+
+  try{
+    const {error}=await supabaseClient
+      .from('orders')
+      .insert([order]);
+
+    if(error) throw error;
+
+    alert('Sifarişiniz uğurla qəbul edildi!');
+
+    cart=[];
+    renderCart();
+    document.getElementById('orderForm').reset();
+    message.textContent='Sifarişiniz qəbul edildi.';
+  }catch(error){
+    console.error(error);
+    alert('Sifariş göndərilmədi: '+error.message);
+    message.textContent='Sifariş göndərilmədi. Yenidən cəhd edin.';
+  }finally{
+    button.disabled=false;
+    button.textContent='Sifarişi göndər';
+  }
 };
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </script>
 </body>
 </html>
