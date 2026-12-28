@@ -237,9 +237,13 @@ document.getElementById('total').textContent=
 'Cəmi: '+cart.reduce((s,p)=>s+p.price,0)+' AZN';
 }
 
+/* SİFARİŞ + EMAIL BİLDİRİŞİ */
 document.getElementById('orderForm').onsubmit=async e=>{
 e.preventDefault();
-if(!cart.length){alert('Əvvəlcə səbətə məhsul əlavə edin.');return;}
+if(!cart.length){
+alert('Əvvəlcə səbətə məhsul əlavə edin.');
+return;
+}
 
 const button=document.getElementById('submitOrder');
 const message=document.getElementById('orderMessage');
@@ -260,7 +264,20 @@ total:cart.reduce((s,p)=>s+p.price,0)
 try{
 const {error}=await supabaseClient.from('orders').insert([order]);
 if(error)throw error;
-alert('Sifarişiniz uğurla qəbul edildi!');
+
+/* Yeni sifariş barədə email bildirişi */
+const {error:emailError}=await supabaseClient.functions.invoke(
+'send-order-email',
+{body:{order}}
+);
+
+if(emailError){
+console.error('Email bildirişi göndərilmədi:',emailError);
+alert('Sifariş qəbul edildi, amma email bildirişi göndərilmədi. Admin paneldə sifariş görünməlidir.');
+}else{
+alert('Sifarişiniz uğurla qəbul edildi! Email bildirişi göndərildi.');
+}
+
 cart=[];
 renderCart();
 document.getElementById('orderForm').reset();
