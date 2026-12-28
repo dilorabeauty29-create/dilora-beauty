@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DILORA — Beauty Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f4ed;color:#24211e;font-family:Arial,sans-serif}header{background:#171614;color:#e5c78d;text-align:center;padding:25px 15px}header 
+h1{letter-spacing:7px;font-size:32px;margin:5px}header p{color:#eee0c8;font-size:12px;letter-spacing:3px}nav{display:flex;justify-content:center;gap:20px;padding:15px;background:#24211e;position:sticky;top:0;z-index:3}nav a{color:#f1dfbd;text-decoration:none;font-size:14px}.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#e8d9bf,#f9f5ed)}.hero h2{font-family:Georgia,serif;font-size:32px}.hero 
+p{color:#62584c}button{background:#29251f;color:#f4dfb6;border:0;padding:12px 18px;border-radius:5px;cursor:pointer}main{max-width:1100px;margin:auto;padding:25px 15px}h2.section{text-align:center;font-family:Georgia,serif;font-size:27px}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:15px}.card{background:white;border:1px solid #e8dfd1;border-radius:9px;padding:12px;text-align:center;overflow:hidden}.product-image{width:100%;height:185px
+;object-fit:contain;background:#fff;border-radius:7px;display:block}.card h3{font-size:15px;min-height:35px}.card select{width:100%;padding:11px;margin:7px 0;border:1px solid #d8cbb8;border-radius:5px;background:white}.card button{width:100%;margin-top:7px}#cart{background:white;padding:20px;margin-top:30px;border-radius:9px}#cart p{border-bottom:1px solid #eee;padding:7px 
+0}#total{font-size:20px;font-weight:bold}#order{margin-top:30px}#order input,#order select{width:100%;padding:12px;margin:7px 0;border:1px solid #d8cbb8;border-radius:5px;background:white}#order button{width:100%}footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-top:35px}.small{font-size:12px;color:#746b60;line-height:1.5}.note{font-size:11px;color:#786f63}
+@media(max-width:420px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-image{heig
+ht:150px}.card{padding:9px}.hero h2{font-size:27px}}
+</style></head>
+<body>
+<header><h1>DILORA</h1><p>BEAUTY • PERFUME • ACCESSORIES</p></header>
+<nav><a href="#products">Məhsullar</a><a href="#cart">Səbətim</a><a href="#order">Sifariş</a></nav>
+<section class="hero"><h2>Gözəlliyin öz imzası</h2><p>Öz tərzini DILORA ilə tamamla.</p><button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Kolleksiyaya 
+bax</button></section>
+<main><h2 class="section" id="products">Ətir kolleksiyası</h2><div class="products" id="productList"></div>
+<section id="cart"><h2>Səbətim</h2><div id="items">Səbətiniz hələ boşdur.</div><p id="total">Cəmi: 0 AZN</p></section>
+<section id="order"><h2 class="section">Sifarişi tamamla</h2><form id="orderForm"><input id="name" placeholder="Ad və soyad" required><input id="phone" type="tel" 
+placeholder="Telefon nömrəsi" required><select id="city" required><option value="">Şəhər seçin</option><option>Bakı</option><option>Mingəçevir</option><option>Bərdə</option></select><input id="address" placeholder="Tam çatdırılma ünvanı" required><select id="payment" required><option value="">Ödəniş üsulu</option><option>Çatdırılma zamanı nağd</option><option>Onlayn kart ödənişi (inteqrasiya tələb edir)</option></select><button type="submit">Sifarişi göndər</button></form><p class="small">Qeyd: Bu 
+versiya nümayiş üçündür. Sifarişlərin mağazaya göndərilməsi və kart ödənişi üçün server və ödəniş inteqrasiyası lazımdır.</p><p class="note">Məhsul fotoları uyğun ətir modellərinin nümunə şəkilləridir. “Lacoste”, “Valentino” və “Fatima” adları konkret model göstərilmədiyi üçün seçilmiş nümunə modellərlə təsvir olunub.</p></section></main>
+<footer><h2>DILORA</h2><p>Gözəllik hər detalda.</p></footer>
+<script>
+const products=[
+{name:'Lacoste',img:'https://cdn.pji.nu/product/standard/800/217656.jpg'},
+{name:'Black Opium',img:'https://dermastore.se/image/cache/data/yves-saint-laurent/yves-saint-laurent-black-opium-edp-50ml-900x900.jpg'},
+{name:'Gucci Flora',img:'https://www.faces.ae/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dwacccafaa/product/737052294650_11/737052294650_11.jpg?sh=800&sw=800'},
+{name:'Cartier 
+Panthère',img:'https://cdn.parfumdreams.de/Img/Art/7/Cartier-La-Panthere-Eau-de-Parfum-Spray-45566_4.jpg'},
+{name:'Coco Mademoiselle',img:'https://cdn2.parfumdreams.de/image/product/24351-24949-7-46.webp'},
+{name:'Moschino Toy 2',img:'https://de-parfum.ru/upload/iblock/744/744135d0a389225ba9bbb8233eef9225.jpg'},
+{name:'Fatima',img:'https://www.armadaperfumes.com/cdn/shop/files/zimaya-fatima-edp-for-women-100-ml.png?v=1745501173'},
+{name:'Stronger With 
+You',img:'https://beautyhouse.com/cdn/shop/files/01_7d6d4507-c5e0-4c7b-8c05-10b905e33c5c.png?v=1764183631&width=1600'},
+{name:'Valentino',img:'https://cdn.tirabeauty.com/v2/billowing-snowflake-434234/tira-p/wrkr/products/pictures/item/free/original/1109466/070EG0gHV-1109466_1.jpg'},
+{name:'Lady Million',img:'https://www.bella-me.de/12540-large_default/paco-rabanne-lady-million-eau-de-parfum-fuer-damen-80-ml.jpg'},
+{name:'Chanel No. 
+5',img:'https://media.johnlewiscontent.com/i/JohnLewis/233990433'},
+{name:'Avon Today',img:'https://i5.walmartimages.com/seo/Avon-Today-Tomorrow-Always-Women-s-Perfume-50-Ml_d72190f0-19f4-4c92-9766-a3507657843e.f3f4194b52e7542fdc7023b90f15a07a.jpeg'}
+];
+const prices={'20':12,'30':15,'50':19};let cart=[];const list=document.getElementById('productList');
+products.forEach(p=>{const 
+card=document.createElement('div');card.className='card';const img=document.createElement('img');img.className='product-image';img.src=p.img;img.alt=p.name+' ətiri';img.loading='lazy';img.onerror=()=>{img.alt=p.name+' — şəkil yüklənmədi';img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="100%" height="100%" fill="#f1e8d9"/><text x="50%" y="50%" dominant-baseline="middle" 
+text-anchor="middle" fill="#8b7655" font-family="Arial" font-size="16">DILORA</text></svg>')};const title=document.createElement('h3');title.textContent=p.name;const select=document.createElement('select');select.innerHTML='<option value="20">20 ml — 12 AZN</option><option value="30">30 ml — 15 AZN</option><option value="50">50 ml — 19 AZN</option>';const btn=document.createElement('button');btn.textContent='Səbətə əlavə et';btn.onclick=()=>{const 
+size=select.value;cart.push({name:p.name,size,price:prices[size]});renderCart()};card.append(img,title,select,btn);list.appendChild(card)});
+function renderCart(){const box=document.getElementById('items');box.innerHTML='';if(!cart.length)box.textContent='Səbətiniz hələ boşdur.';cart.forEach((p,i)=>{const row=document.createElement('p');row.textContent=`${p.name} — ${p.size} ml — ${p.price} AZN `;const del=document.createElement('button');del.textContent='Sil';del.onclick=()=>{cart.splice(i,1);rende
+rCart()};row.appendChild(del);box.appendChild(row)});document.getElementById('total').textContent='Cəmi: '+cart.reduce((s,p)=>s+p.price,0)+' AZN'}
+document.getElementById('orderForm').onsubmit=e=>{e.preventDefault();if(!cart.length){alert('Əvvəlcə səbətə məhsul əlavə edin.');return}alert('Bu nümayiş versiyası sifarişi mağazaya göndərmir. Sifariş sistemi üçün server inteqrasiyası lazımdır.')};
+</script></body></html>
