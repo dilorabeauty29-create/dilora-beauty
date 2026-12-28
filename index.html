@@ -11,7 +11,7 @@ body{margin:0;background:#f8f4ed;color:#24211e;font-family:Arial,sans-serif}
 header{background:#171614;color:#e5c78d;text-align:center;padding:25px}
 header h1{letter-spacing:7px;font-size:32px}
 header p{letter-spacing:3px}
-nav{display:flex;justify-content:center;gap:20px;padding:15px;background:#24211e;position:sticky;top:0}
+nav{display:flex;justify-content:center;gap:20px;padding:15px;background:#24211e;position:sticky;top:0;z-index:5;flex-wrap:wrap}
 nav a{color:#f1dfbd;text-decoration:none}
 .hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#e8d9bf,#f9f5ed)}
 .hero h2{font-family:Georgia,serif;font-size:32px}
@@ -33,7 +33,30 @@ h2.section{text-align:center}
 #order button{width:100%}
 footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-top:35px}
 .small{font-size:12px;color:#746b60}
-@media(max-width:420px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.product-image{height:150px}}
+
+/* ADMIN PANEL */
+#adminPanel{display:none;max-width:1100px;margin:25px auto;padding:15px}
+.admin-box{background:#171614;color:#f1dfbd;padding:22px;border-radius:12px}
+.admin-box h2{color:#e5c78d;text-align:center;letter-spacing:3px}
+.admin-box input,.admin-box select{width:100%;padding:13px;margin:7px 0;border:1px solid #c6a66b;border-radius:5px}
+.gold-btn{background:#c6a66b;color:#171614;font-weight:bold;width:100%;margin-top:10px}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.stat{background:#29251f;border:1px solid #c6a66b;padding:15px;border-radius:8px;text-align:center}
+.stat strong{display:block;font-size:24px;color:#e5c78d;margin-top:8px}
+.admin-orders{background:#fff;border-radius:9px;padding:15px;color:#24211e;margin-top:15px}
+.admin-orders h3{color:#8b6c37}
+.order-card{border:1px solid #e5d6bd;border-radius:8px;padding:13px;margin:12px 0;overflow-wrap:anywhere}
+.order-card p{margin:7px 0;font-size:14px}
+.order-card select{width:100%;padding:10px;margin-top:8px}
+.status{color:#8b6c37;font-weight:bold}
+#adminMessage{color:#f2d49d;font-size:14px}
+#ordersFilter{margin:10px 0}
+.logout-btn{background:#6b2929;margin-top:12px}
+@media(max-width:420px){
+.products{grid-template-columns:repeat(2,minmax(0,1fr))}
+.product-image{height:150px}
+nav{gap:13px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -47,6 +70,7 @@ footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-to
 <a href="#products">Məhsullar</a>
 <a href="#cart">Səbətim</a>
 <a href="#order">Sifariş</a>
+<a href="#adminPanel">Admin</a>
 </nav>
 
 <section class="hero">
@@ -70,27 +94,68 @@ footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-to
 <form id="orderForm">
 <input id="name" placeholder="Ad və soyad" required>
 <input id="phone" type="tel" placeholder="Telefon nömrəsi" required>
-
 <select id="city" required>
 <option value="">Şəhər seçin</option>
 <option>Bakı</option>
 <option>Mingəçevir</option>
 <option>Bərdə</option>
 </select>
-
 <input id="address" placeholder="Tam çatdırılma ünvanı" required>
-
 <select id="payment" required>
 <option value="">Ödəniş üsulu</option>
 <option>Çatdırılma zamanı nağd</option>
 <option>Onlayn kart ödənişi</option>
 </select>
-
 <button id="submitOrder" type="submit">Sifarişi göndər</button>
 </form>
 <p class="small" id="orderMessage">Sifariş məlumatları təhlükəsiz şəkildə göndərilir.</p>
 </section>
 </main>
+
+<!-- ADMIN PANEL -->
+<section id="adminPanel">
+<div class="admin-box">
+<h2>DILORA ADMIN</h2>
+
+<div id="adminLogin">
+<p style="text-align:center">Admin hesabına giriş</p>
+<input id="adminEmail" type="email" placeholder="Admin email">
+<input id="adminPassword" type="password" placeholder="Admin şifrəsi">
+<button class="gold-btn" id="loginButton">Daxil ol</button>
+<p id="adminMessage"></p>
+</div>
+
+<div id="adminDashboard" style="display:none">
+<p style="text-align:center">DILORA sifariş idarəetməsi</p>
+
+<div class="admin-stats">
+<div class="stat">Bütün sifarişlər<strong id="countAll">0</strong></div>
+<div class="stat">Yeni<strong id="countNew">0</strong></div>
+<div class="stat">Təsdiqləndi<strong id="countConfirmed">0</strong></div>
+<div class="stat">Kargoda<strong id="countCargo">0</strong></div>
+<div class="stat">Çatdırıldı<strong id="countDelivered">0</strong></div>
+<div class="stat">Ləğv edildi<strong id="countCancelled">0</strong></div>
+</div>
+
+<div class="admin-orders">
+<h3>Sifarişlər</h3>
+<select id="ordersFilter">
+<option value="Hamısı">Bütün sifarişlər</option>
+<option>Yeni sifariş</option>
+<option>Təsdiqləndi</option>
+<option>Kargoya verildi</option>
+<option>Çatdırıldı</option>
+<option>Ləğv edildi</option>
+</select>
+<button id="refreshOrders">Sifarişləri yenilə</button>
+<div id="ordersList">Sifarişlər yüklənir...</div>
+</div>
+
+<button class="logout-btn" id="logoutButton">Admin hesabından çıxış</button>
+<p id="dashboardMessage"></p>
+</div>
+</div>
+</section>
 
 <footer>
 <h2>DILORA</h2>
@@ -98,12 +163,13 @@ footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-to
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const supabaseClient = window.supabase.createClient(
-  'https://hcohifpwctedwckbqdxy.supabase.co',
-  'sb_publishable_2oVXDi98geFB7uLU88J8Nw_ZPB58ucI'
+'https://hcohifpwctedwckbqdxy.supabase.co',
+'sb_publishable_2oVXDi98geFB7uLU88J8Nw_ZPB58ucI'
 );
+
+const ADMIN_ID='4feaabd4-d195-4f81-a9b8-d18a3aff7d62';
 
 const products=[
 {name:'Lacoste',img:'https://cdn.pji.nu/product/standard/800/217656.jpg'},
@@ -122,118 +188,273 @@ const products=[
 
 const prices={'20':12,'30':15,'50':19};
 let cart=[];
-
 const list=document.getElementById('productList');
 
 products.forEach(p=>{
-  const card=document.createElement('div');
-  card.className='card';
+const card=document.createElement('div');
+card.className='card';
 
-  const img=document.createElement('img');
-  img.className='product-image';
-  img.src=p.img;
-  img.alt=p.name+' ətiri';
-  img.loading='lazy';
+const img=document.createElement('img');
+img.className='product-image';
+img.src=p.img;
+img.alt=p.name+' ətiri';
+img.loading='lazy';
+img.onerror=()=>{
+img.alt=p.name+' şəkli yüklənmədi';
+img.src='data:image/svg+xml;charset=UTF-8,'+
+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="100%" height="100%" fill="#f1e8d9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#8b7655" font-size="16">DILORA</text></svg>');
+};
 
-  img.onerror=()=>{
-    img.alt=p.name+' şəkli yüklənmədi';
-    img.src='data:image/svg+xml;charset=UTF-8,'+
-      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="100%" height="100%" fill="#f1e8d9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#8b7655" font-size="16">DILORA</text></svg>');
-  };
+const title=document.createElement('h3');
+title.textContent=p.name;
+const select=document.createElement('select');
+select.innerHTML='<option value="20">20 ml — 12 AZN</option><option value="30">30 ml — 15 AZN</option><option value="50">50 ml — 19 AZN</option>';
 
-  const title=document.createElement('h3');
-  title.textContent=p.name;
-
-  const select=document.createElement('select');
-  select.innerHTML='<option value="20">20 ml — 12 AZN</option><option value="30">30 ml — 15 AZN</option><option value="50">50 ml — 19 AZN</option>';
-
-  const btn=document.createElement('button');
-  btn.textContent='Səbətə əlavə et';
-
-  btn.onclick=()=>{
-    const size=select.value;
-    cart.push({name:p.name,size,price:prices[size]});
-    renderCart();
-  };
-
-  card.append(img,title,select,btn);
-  list.appendChild(card);
+const btn=document.createElement('button');
+btn.textContent='Səbətə əlavə et';
+btn.onclick=()=>{
+const size=select.value;
+cart.push({name:p.name,size,price:prices[size]});
+renderCart();
+};
+card.append(img,title,select,btn);
+list.appendChild(card);
 });
 
 function renderCart(){
-  const box=document.getElementById('items');
-  box.innerHTML='';
-
-  if(!cart.length){
-    box.textContent='Səbətiniz hələ boşdur.';
-  }
-
-  cart.forEach((p,i)=>{
-    const row=document.createElement('p');
-    row.textContent=`${p.name} — ${p.size} ml — ${p.price} AZN `;
-
-    const del=document.createElement('button');
-    del.textContent='Sil';
-    del.onclick=()=>{
-      cart.splice(i,1);
-      renderCart();
-    };
-
-    row.appendChild(del);
-    box.appendChild(row);
-  });
-
-  document.getElementById('total').textContent=
-    'Cəmi: '+cart.reduce((s,p)=>s+p.price,0)+' AZN';
+const box=document.getElementById('items');
+box.innerHTML='';
+if(!cart.length)box.textContent='Səbətiniz hələ boşdur.';
+cart.forEach((p,i)=>{
+const row=document.createElement('p');
+row.textContent=`${p.name} — ${p.size} ml — ${p.price} AZN `;
+const del=document.createElement('button');
+del.textContent='Sil';
+del.onclick=()=>{cart.splice(i,1);renderCart();};
+row.appendChild(del);
+box.appendChild(row);
+});
+document.getElementById('total').textContent=
+'Cəmi: '+cart.reduce((s,p)=>s+p.price,0)+' AZN';
 }
 
 document.getElementById('orderForm').onsubmit=async e=>{
-  e.preventDefault();
+e.preventDefault();
+if(!cart.length){alert('Əvvəlcə səbətə məhsul əlavə edin.');return;}
 
-  if(!cart.length){
-    alert('Əvvəlcə səbətə məhsul əlavə edin.');
-    return;
-  }
+const button=document.getElementById('submitOrder');
+const message=document.getElementById('orderMessage');
+button.disabled=true;
+button.textContent='Göndərilir...';
+message.textContent='Sifarişiniz göndərilir...';
 
-  const button=document.getElementById('submitOrder');
-  const message=document.getElementById('orderMessage');
-
-  button.disabled=true;
-  button.textContent='Göndərilir...';
-  message.textContent='Sifarişiniz göndərilir...';
-
-  const order={
-    customer_name:document.getElementById('name').value.trim(),
-    phone:document.getElementById('phone').value.trim(),
-    city:document.getElementById('city').value,
-    address:document.getElementById('address').value.trim(),
-    payment_method:document.getElementById('payment').value,
-    items:cart,
-    total:cart.reduce((s,p)=>s+p.price,0)
-  };
-
-  try{
-    const {error}=await supabaseClient
-      .from('orders')
-      .insert([order]);
-
-    if(error) throw error;
-
-    alert('Sifarişiniz uğurla qəbul edildi!');
-
-    cart=[];
-    renderCart();
-    document.getElementById('orderForm').reset();
-    message.textContent='Sifarişiniz qəbul edildi.';
-  }catch(error){
-    console.error(error);
-    alert('Sifariş göndərilmədi: '+error.message);
-    message.textContent='Sifariş göndərilmədi. Yenidən cəhd edin.';
-  }finally{
-    button.disabled=false;
-    button.textContent='Sifarişi göndər';
-  }
+const order={
+customer_name:document.getElementById('name').value.trim(),
+phone:document.getElementById('phone').value.trim(),
+city:document.getElementById('city').value,
+address:document.getElementById('address').value.trim(),
+payment_method:document.getElementById('payment').value,
+items:cart,
+total:cart.reduce((s,p)=>s+p.price,0)
 };
+
+try{
+const {error}=await supabaseClient.from('orders').insert([order]);
+if(error)throw error;
+alert('Sifarişiniz uğurla qəbul edildi!');
+cart=[];
+renderCart();
+document.getElementById('orderForm').reset();
+message.textContent='Sifarişiniz qəbul edildi.';
+}catch(error){
+console.error(error);
+alert('Sifariş göndərilmədi: '+error.message);
+message.textContent='Sifariş göndərilmədi. Yenidən cəhd edin.';
+}finally{
+button.disabled=false;
+button.textContent='Sifarişi göndər';
+}
+};
+
+/* ADMIN FUNCTIONS */
+
+const adminLogin=document.getElementById('adminLogin');
+const adminDashboard=document.getElementById('adminDashboard');
+const adminMessage=document.getElementById('adminMessage');
+const ordersList=document.getElementById('ordersList');
+
+const statuses=[
+'Yeni sifariş',
+'Təsdiqləndi',
+'Kargoya verildi',
+'Çatdırıldı',
+'Ləğv edildi'
+];
+
+function showAdmin(){
+document.getElementById('adminPanel').style.display='block';
+}
+
+async function checkAdmin(){
+const {data:{session}}=await supabaseClient.auth.getSession();
+
+if(session && session.user.id===ADMIN_ID){
+adminLogin.style.display='none';
+adminDashboard.style.display='block';
+await loadOrders();
+}else{
+adminLogin.style.display='block';
+adminDashboard.style.display='none';
+}
+}
+
+document.getElementById('loginButton').onclick=async()=>{
+const email=document.getElementById('adminEmail').value.trim();
+const password=document.getElementById('adminPassword').value;
+adminMessage.textContent='Giriş yoxlanılır...';
+
+const {data,error}=await supabaseClient.auth.signInWithPassword({
+email,password
+});
+
+if(error){
+adminMessage.textContent='Giriş alınmadı: '+error.message;
+return;
+}
+
+if(data.user.id!==ADMIN_ID){
+await supabaseClient.auth.signOut();
+adminMessage.textContent='Bu hesabın Admin icazəsi yoxdur.';
+return;
+}
+
+document.getElementById('adminPassword').value='';
+await checkAdmin();
+};
+
+async function loadOrders(){
+ordersList.textContent='Sifarişlər yüklənir...';
+
+const {data,error}=await supabaseClient
+.from('orders')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(error){
+ordersList.textContent='Xəta: '+error.message;
+return;
+}
+
+const orders=data||[];
+document.getElementById('countAll').textContent=orders.length;
+document.getElementById('countNew').textContent=orders.filter(o=>!o.status||o.status==='Yeni sifariş').length;
+document.getElementById('countConfirmed').textContent=orders.filter(o=>o.status==='Təsdiqləndi').length;
+document.getElementById('countCargo').textContent=orders.filter(o=>o.status==='Kargoya verildi').length;
+document.getElementById('countDelivered').textContent=orders.filter(o=>o.status==='Çatdırıldı').length;
+document.getElementById('countCancelled').textContent=orders.filter(o=>o.status==='Ləğv edildi').length;
+
+const filter=document.getElementById('ordersFilter').value;
+const filtered=filter==='Hamısı'?orders:orders.filter(o=>(o.status||'Yeni sifariş')===filter);
+
+ordersList.innerHTML='';
+
+if(!filtered.length){
+ordersList.textContent='Bu bölmədə sifariş yoxdur.';
+return;
+}
+
+filtered.forEach(order=>{
+const card=document.createElement('div');
+card.className='order-card';
+
+function line(label,value){
+const p=document.createElement('p');
+p.textContent=label+': '+(value??'—');
+card.appendChild(p);
+}
+
+line('Sifariş ID',order.id);
+line('Müştəri',order.customer_name);
+line('Telefon',order.phone);
+line('Şəhər',order.city);
+line('Ünvan',order.address);
+line('Ödəniş',order.payment_method);
+line('Məbləğ',(order.total??0)+' AZN');
+
+const itemTitle=document.createElement('p');
+itemTitle.textContent='Məhsullar:';
+card.appendChild(itemTitle);
+
+const itemList=document.createElement('p');
+itemList.textContent=Array.isArray(order.items)
+?order.items.map(p=>`${p.name} (${p.size} ml) — ${p.price} AZN`).join(', ')
+:'Məhsul məlumatı yoxdur';
+card.appendChild(itemList);
+
+const statusLabel=document.createElement('p');
+statusLabel.className='status';
+statusLabel.textContent='Sifariş statusu: '+(order.status||'Yeni sifariş');
+card.appendChild(statusLabel);
+
+const select=document.createElement('select');
+statuses.forEach(s=>{
+const option=document.createElement('option');
+option.value=s;
+option.textContent=s;
+if(s===(order.status||'Yeni sifariş'))option.selected=true;
+select.appendChild(option);
+});
+
+const updateBtn=document.createElement('button');
+updateBtn.className='gold-btn';
+updateBtn.textContent='Statusu yadda saxla';
+
+updateBtn.onclick=async()=>{
+updateBtn.disabled=true;
+updateBtn.textContent='Yadda saxlanılır...';
+
+const {error}=await supabaseClient
+.from('orders')
+.update({status:select.value})
+.eq('id',order.id);
+
+if(error){
+alert('Status dəyişmədi: '+error.message);
+}else{
+alert('Sifariş statusu yeniləndi!');
+await loadOrders();
+}
+updateBtn.disabled=false;
+updateBtn.textContent='Statusu yadda saxla';
+};
+
+card.appendChild(select);
+card.appendChild(updateBtn);
+ordersList.appendChild(card);
+});
+}
+
+document.getElementById('refreshOrders').onclick=loadOrders;
+document.getElementById('ordersFilter').onchange=loadOrders;
+
+document.getElementById('logoutButton').onclick=async()=>{
+await supabaseClient.auth.signOut();
+await checkAdmin();
+};
+
+supabaseClient.auth.onAuthStateChange(()=>{
+setTimeout(checkAdmin,0);
+});
+
+document.querySelector('a[href="#adminPanel"]').onclick=()=>{
+showAdmin();
+setTimeout(checkAdmin,100);
+};
+
+if(location.hash==='#adminPanel'){
+showAdmin();
+checkAdmin();
+}
 </script>
 </body>
 </html>
