@@ -331,7 +331,7 @@ document.getElementById('total').textContent='Cəmi: '+cart.reduce((s,p)=>s+p.pr
 }
 
 function showOrderConfirmation(order){
-document.getElementById('receiptNumber').textContent='DIL-'+order.id.slice(0,8).toUpperCase();
+document.getElementById('receiptNumber').textContent='DIL-'+String(order.id).slice(0,8).toUpperCase();
 document.getElementById('receiptName').textContent=order.customer_name;
 document.getElementById('receiptPhone').textContent=order.phone;
 document.getElementById('receiptCity').textContent=order.city;
@@ -362,18 +362,24 @@ document.getElementById('orderForm').reset();
 document.getElementById('order').scrollIntoView({behavior:'smooth'});
 };
 
+// DÜZƏLDİLMİŞ SİFARİŞ GÖNDƏRMƏ HİSSƏSİ
+// ID-ni Supabase özü yaradır.
 document.getElementById('orderForm').onsubmit=async e=>{
 e.preventDefault();
-if(!cart.length){alert('Əvvəlcə səbətə məhsul əlavə edin.');return;}
+
+if(!cart.length){
+alert('Əvvəlcə səbətə məhsul əlavə edin.');
+return;
+}
 
 const button=document.getElementById('submitOrder');
 const message=document.getElementById('orderMessage');
+
 button.disabled=true;
 button.textContent='Göndərilir...';
 message.textContent='Sifarişiniz göndərilir...';
 
 const order={
-id:crypto.randomUUID(),
 customer_name:document.getElementById('name').value.trim(),
 phone:document.getElementById('phone').value.trim(),
 city:document.getElementById('city').value,
@@ -385,10 +391,23 @@ status:'Yeni sifariş'
 };
 
 try{
-const {error}=await supabaseClient.from('orders').insert([order]);
+const {data:savedOrder,error}=await supabaseClient
+.from('orders')
+.insert([order])
+.select()
+.single();
+
 if(error)throw error;
 
-const {error:emailError}=await supabaseClient.functions.invoke('send-order-email',{body:{order}});
+if(!savedOrder||!savedOrder.id){
+throw new Error('Sifariş yaradıldı, amma sifariş nömrəsi alınmadı.');
+}
+
+const {error:emailError}=await supabaseClient.functions.invoke(
+'send-order-email',
+{body:{order:savedOrder}}
+);
+
 if(emailError){
 console.error('Email bildirişi göndərilmədi:',emailError);
 alert('Sifariş qəbul edildi, amma email bildirişi göndərilmədi.');
@@ -396,7 +415,7 @@ alert('Sifariş qəbul edildi, amma email bildirişi göndərilmədi.');
 console.log('Email bildirişi göndərildi.');
 }
 
-showOrderConfirmation(order);
+showOrderConfirmation(savedOrder);
 cart=[];
 renderCart();
 
