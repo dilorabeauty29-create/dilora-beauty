@@ -5,6 +5,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DILORA — Beauty Store</title>
+
+<!-- OneSignal bildiriş sistemi -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "e65d71d5-2ec6-4a96-88d5-8eb6ae735d4e"
+  });
+});
+</script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f8f4ed;color:#24211e;font-family:Arial,sans-serif}
@@ -74,12 +86,11 @@ footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-to
 .product-image{height:150px}
 nav{gap:13px;font-size:13px}
 }
-a[href="#adminPanel"] {
-  display: none !important;
-}
+a[href="#adminPanel"]{display:none!important}
 </style>
 </head>
 <body>
+
 <header>
 <h1>DILORA</h1>
 <p>BEAUTY • PERFUME • ACCESSORIES</p>
@@ -365,8 +376,6 @@ document.getElementById('orderForm').reset();
 document.getElementById('order').scrollIntoView({behavior:'smooth'});
 };
 
-// DÜZƏLDİLMİŞ SİFARİŞ GÖNDƏRMƏ HİSSƏSİ
-// ID-ni Supabase özü yaradır.
 document.getElementById('orderForm').onsubmit=async e=>{
 e.preventDefault();
 
