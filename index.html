@@ -40,6 +40,13 @@ h2.section{text-align:center}
 #order{margin-top:30px}
 #order input,#order select{width:100%;padding:12px;margin:7px 0}
 #order button{width:100%}
+#orderConfirmation{display:none;background:#fff;border:1px solid #c6a66b;border-radius:12px;padding:22px;margin:25px 0;box-shadow:0 5px 20px rgba(0,0,0,.07)}
+.confirmation-title{text-align:center;color:#8b6c37;font-family:Georgia,serif}
+.confirmation-check{text-align:center;font-size:45px;color:#8b6c37}
+.receipt-box{background:#f8f4ed;border-radius:8px;padding:15px;margin:15px 0;overflow-wrap:anywhere}
+.receipt-box p{border-bottom:1px solid #e5d6bd;padding:8px 0;margin:0}
+.receipt-total{font-size:21px;font-weight:bold;text-align:right;color:#8b6c37;margin-top:15px}
+#orderConfirmation button{width:100%;margin-top:12px}
 footer{text-align:center;background:#171614;color:#e5c78d;padding:25px;margin-top:35px}
 .social-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0}
 .social-links a{display:inline-flex;align-items:center;gap:8px;color:#171614;background:#e5c78d;text-decoration:none;padding:11px 17px;border-radius:25px;font-weight:bold;font-size:14px}
@@ -136,10 +143,28 @@ nav{gap:13px;font-size:13px}
 <button id="submitOrder" type="submit">Sifarişi göndər</button>
 </form>
 <p class="small" id="orderMessage">Sifariş məlumatları təhlükəsiz şəkildə göndərilir.</p>
+
+<div id="orderConfirmation">
+<div class="confirmation-check">✓</div>
+<h2 class="confirmation-title">Sifarişiniz qəbul edildi!</h2>
+<p style="text-align:center">DILORA-nı seçdiyiniz üçün təşəkkür edirik.</p>
+<div class="receipt-box">
+<p><strong>Sifariş nömrəsi:</strong> <span id="receiptNumber"></span></p>
+<p><strong>Müştəri:</strong> <span id="receiptName"></span></p>
+<p><strong>Telefon:</strong> <span id="receiptPhone"></span></p>
+<p><strong>Şəhər:</strong> <span id="receiptCity"></span></p>
+<p><strong>Ünvan:</strong> <span id="receiptAddress"></span></p>
+<p><strong>Ödəniş üsulu:</strong> <span id="receiptPayment"></span></p>
+<p><strong>Məhsullar:</strong></p>
+<div id="receiptItems"></div>
+<div class="receipt-total" id="receiptTotal"></div>
+</div>
+<p class="small" style="text-align:center">Sifarişinizlə bağlı məlumat email vasitəsilə də göndərilir.</p>
+<button type="button" id="newOrderButton">Yeni sifariş ver</button>
+</div>
 </section>
 </main>
 
-<!-- Ətraflı məhsul pəncərəsi -->
 <div class="product-modal" id="productModal" onclick="if(event.target===this)closeProductModal()">
 <div class="product-modal-content">
 <button class="modal-close" onclick="closeProductModal()">×</button>
@@ -232,24 +257,19 @@ const list=document.getElementById('productList');
 products.forEach(p=>{
 const card=document.createElement('div');
 card.className='card';
-
 const img=document.createElement('img');
 img.className='product-image';
 img.src=p.img;
 img.alt=p.name+' ətiri';
 img.loading='lazy';
-
 img.onerror=()=>{
 img.alt=p.name+' şəkli yüklənmədi';
 img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="100%" height="100%" fill="#f1e8d9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#8b7655" font-size="16">DILORA</text></svg>');
 };
-
 const title=document.createElement('h3');
 title.textContent=p.name;
-
 const select=document.createElement('select');
 select.innerHTML='<option value="20">20 ml — 12 AZN</option><option value="30">30 ml — 15 AZN</option><option value="50">50 ml — 19 AZN</option>';
-
 const btn=document.createElement('button');
 btn.textContent='Səbətə əlavə et';
 btn.onclick=()=>{
@@ -257,12 +277,10 @@ const size=select.value;
 cart.push({name:p.name,size,price:prices[size]});
 renderCart();
 };
-
 const detailsBtn=document.createElement('button');
 detailsBtn.className='product-details-btn';
 detailsBtn.textContent='Ətraflı bax';
 detailsBtn.onclick=()=>openProductModal(p);
-
 card.append(img,title,select,btn,detailsBtn);
 list.appendChild(card);
 });
@@ -312,9 +330,42 @@ box.appendChild(row);
 document.getElementById('total').textContent='Cəmi: '+cart.reduce((s,p)=>s+p.price,0)+' AZN';
 }
 
+function showOrderConfirmation(order){
+document.getElementById('receiptNumber').textContent='DIL-'+order.id.slice(0,8).toUpperCase();
+document.getElementById('receiptName').textContent=order.customer_name;
+document.getElementById('receiptPhone').textContent=order.phone;
+document.getElementById('receiptCity').textContent=order.city;
+document.getElementById('receiptAddress').textContent=order.address;
+document.getElementById('receiptPayment').textContent=order.payment_method;
+
+const receiptItems=document.getElementById('receiptItems');
+receiptItems.innerHTML='';
+order.items.forEach(item=>{
+const p=document.createElement('p');
+p.textContent=item.name+' — '+item.size+' ml — '+item.price+' AZN';
+receiptItems.appendChild(p);
+});
+document.getElementById('receiptTotal').textContent='Cəmi: '+order.total+' AZN';
+
+document.getElementById('orderForm').style.display='none';
+document.getElementById('orderMessage').style.display='none';
+document.getElementById('orderConfirmation').style.display='block';
+document.getElementById('orderConfirmation').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.getElementById('newOrderButton').onclick=()=>{
+document.getElementById('orderConfirmation').style.display='none';
+document.getElementById('orderForm').style.display='block';
+document.getElementById('orderMessage').style.display='block';
+document.getElementById('orderMessage').textContent='Yeni sifariş üçün məlumatları daxil edin.';
+document.getElementById('orderForm').reset();
+document.getElementById('order').scrollIntoView({behavior:'smooth'});
+};
+
 document.getElementById('orderForm').onsubmit=async e=>{
 e.preventDefault();
 if(!cart.length){alert('Əvvəlcə səbətə məhsul əlavə edin.');return;}
+
 const button=document.getElementById('submitOrder');
 const message=document.getElementById('orderMessage');
 button.disabled=true;
@@ -322,29 +373,33 @@ button.textContent='Göndərilir...';
 message.textContent='Sifarişiniz göndərilir...';
 
 const order={
+id:crypto.randomUUID(),
 customer_name:document.getElementById('name').value.trim(),
 phone:document.getElementById('phone').value.trim(),
 city:document.getElementById('city').value,
 address:document.getElementById('address').value.trim(),
 payment_method:document.getElementById('payment').value,
-items:cart,
-total:cart.reduce((s,p)=>s+p.price,0)
+items:cart.map(item=>({...item})),
+total:cart.reduce((s,p)=>s+p.price,0),
+status:'Yeni sifariş'
 };
 
 try{
 const {error}=await supabaseClient.from('orders').insert([order]);
 if(error)throw error;
+
 const {error:emailError}=await supabaseClient.functions.invoke('send-order-email',{body:{order}});
 if(emailError){
 console.error('Email bildirişi göndərilmədi:',emailError);
-alert('Sifariş qəbul edildi, amma email bildirişi göndərilmədi. Admin paneldə sifariş görünməlidir.');
+alert('Sifariş qəbul edildi, amma email bildirişi göndərilmədi.');
 }else{
-alert('Sifarişiniz uğurla qəbul edildi! Email bildirişi göndərildi.');
+console.log('Email bildirişi göndərildi.');
 }
+
+showOrderConfirmation(order);
 cart=[];
 renderCart();
-document.getElementById('orderForm').reset();
-message.textContent='Sifarişiniz qəbul edildi.';
+
 }catch(error){
 console.error(error);
 alert('Sifariş göndərilmədi: '+error.message);
@@ -424,6 +479,7 @@ p.textContent=label+': '+(value??'—');
 card.appendChild(p);
 }
 
+line('Sifariş nömrəsi',order.id?'DIL-'+String(order.id).slice(0,8).toUpperCase():'—');
 line('Sifariş ID',order.id);
 line('Müştəri',order.customer_name);
 line('Telefon',order.phone);
